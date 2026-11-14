@@ -1,70 +1,32 @@
-# Getting Started with Create React App
+# Práctica 2: Almacenamiento y distribución con IPFS (EscrowMarket IPFS)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**Asignatura:** Tecnologías de Registro Distribuido y Blockchain (BC) - MUniCS (UDC)  
+**Autores:** Pablo Blanco Pumar e Iván Martínez Fernández
 
-## Available Scripts
+## Contenido de la práctica
 
-In the project directory, you can run:
+- **Ejercicio 1 (`IpfsStorage.sol`):** Despliegue del contrato base en la red de pruebas Sepolia y configuración de un nodo local de IPFS en Docker (`ipfs/kubo`) conectado a una DApp en React para subir archivos y guardar su hash (CID) en la blockchain.
+- **Ejercicio 2 (`EscrowIpfs.sol`):** Adaptación a nuestro caso de uso de compraventa con depósito en garantía (_EscrowMarket_). Permite subir pruebas documentales o fotos del producto a IPFS (evitando el alto coste de gas de guardar archivos en Ethereum) y registrar en el contrato inteligente el CID junto con el precio del trato en ETH.
 
-### `npm start`
+## Ejecución rápida
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. **Iniciar nodo IPFS en Docker (PowerShell):**
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+   ```powershell
+   docker run -d --name ipfs_host -v "${PWD}:/export" -v "${PWD}:/data/ipfs" -p 4001:4001 -p 4001:4001/udp -p 127.0.0.1:8080:8080 -p 127.0.0.1:5001:5001 ipfs/kubo
+   ```
 
-### `npm test`
+2. **Habilitar CORS en el contenedor IPFS:**
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+   ```powershell
+   docker exec ipfs_host ipfs config --json API.HTTPHeaders.Access-Control-Allow-Origin '["http://0.0.0.0:5001", "http://localhost:3000", "http://127.0.0.1:5001", "https://webui.ipfs.io"]'
+   docker restart ipfs_host
+   ```
 
-### `npm run build`
+3. **Lanzar la aplicación React:**
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+   ```bash
+   cd dapp_ipfs
+   npm install
+   npm start
+   ```

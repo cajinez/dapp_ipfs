@@ -1,0 +1,102 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{udcblue}{RGB}{0, 68, 129}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=udcblue,
+    urlcolor=udcblue
+}
+
+\title{\textbf{Práctica 2: Almacenamiento y distribución con IPFS}\\[0.2cm]
+\large Aplicación al sistema de compraventa con depósito en garantía (\textit{EscrowMarket IPFS})\\[0.1cm]
+\normalsize Tecnologías de Registro Distribuido y Blockchain (BC) --- MUniCS (Universidade da Coruña)}
+\author{\textbf{Pablo Blanco Pumar} \cdot \textbf{Iván Martínez Fernández}}
+\date{Noviembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Ejercicio 1: Validación de subida a IPFS y registro en Sepolia}
+
+Se ha desplegado el contrato base \texttt{IpfsStorage} en la red de pruebas \textbf{Sepolia} y se ha levantado un nodo local de IPFS mediante Docker (\texttt{ipfs/kubo}). Desde la DApp en React (\texttt{localhost:3000}) se ha subido un archivo de prueba, verificando su almacenamiento en el dashboard de IPFS (\texttt{127.0.0.1:5001/webui}) y confirmando la transacción en MetaMask para registrar su hash CID en la blockchain.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/1/1.png}
+    \caption{Confirmación de la transacción en MetaMask en la red Sepolia.}
+    \label{fig:metamask}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/1/2.png}
+    \caption{Registro de la transacción confirmada en Sepolia Etherscan.}
+    \label{fig:etherscan}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/1/3.png}
+    \caption{Archivo almacenado en la pestaña Files del nodo local IPFS.}
+    \label{fig:ipfs}
+\end{figure}
+
+\section{Ejercicio 2: Caso de uso \textit{EscrowMarket IPFS}}
+
+\subsection{Descripción y arquitectura}
+Partiendo del sistema de compraventa con depósito en garantía (\textit{EscrowMarket}) de la Práctica 1, el problema principal al resolver una disputa es que guardar pruebas documentales (fotos del estado del producto, facturas o resguardos de envío) directamente en Ethereum es inviable por el coste de gas.
+
+Para solucionarlo, se ha integrado \textbf{IPFS} como capa de almacenamiento descentralizado (\textit{off-chain}):
+\begin{itemize}
+    \item \textbf{Nodo IPFS (Docker + \texttt{kubo-rpc-client}):} Almacena el documento o imagen de prueba del trato y devuelve un identificador único basado en su contenido (CID). Cualquier alteración del archivo cambiaría su hash.
+    \item \textbf{Smart Contract (\texttt{EscrowIpfs.sol} en Sepolia):} Registra mediante \texttt{setDealIPFS(string \_cid, uint256 \_price)} la dirección del vendedor, el precio en garantía y el CID de IPFS.
+    \item \textbf{Frontend (React + \texttt{ethers.js}):} Permite adjuntar la evidencia del producto, fijar el importe en ETH y consultar el archivo original directamente desde la pasarela local (\texttt{http://127.0.0.1:8080/ipfs/<CID>}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/2/contrato desplegado.png}
+    \caption{Desplegamos el contrato.}
+    \label{fig:escrow_dapp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/2/subimos el archivo.png}
+    \caption{Subimos el archivo.}
+    \label{fig:escrow_dapp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/2/confirmamos.png}
+    \caption{Aceptamos y vemos el resultado de la transacción.}
+    \label{fig:escrow_dapp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/2/desde la interfaz ipfs.png}
+    \caption{Vemos el archivo en la interfaz de IPFS.}
+    \label{fig:escrow_dapp}
+\end{figure}
+
+\section{Lecciones aprendidas (Incidencias resueltas)}
+
+\begin{itemize}
+    \item \textbf{Conexión de MetaMask en Remix:} Al usar inicialmente \textit{WalletConnect}, Remix se conectaba por defecto a Ethereum Mainnet pidiendo saldo real. Se solucionó seleccionando la red Sepolia y verificando la sincronización del proveedor antes de desplegar.
+    \item \textbf{Volúmenes de Docker en Windows PowerShell:} El comando de Linux con \texttt{-v \$PWD:/export} fallaba en PowerShell porque el carácter \texttt{:} pegado a la variable da error de sintaxis; fue necesario delimitarlo como \texttt{"\$\{PWD\}:/export"}.
+    \item \textbf{Dirección \texttt{0.0.0.0} vs \texttt{127.0.0.1} y archivos duplicados en IPFS:} En Windows, el cliente IPFS fallaba silenciosamente con \texttt{0.0.0.0}, por lo que se cambió a \texttt{/ip4/127.0.0.1/tcp/5001} (con CORS habilitado). Además, se detectó que subir dos veces exactamente el mismo archivo genera el mismo CID y hace fallar \texttt{files.cp} porque la ruta destino ya existe en el nodo.
+\end{itemize}
+
+\end{document}
