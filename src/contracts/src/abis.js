@@ -1,5 +1,7 @@
-import ipfsStorage from "./abis/IpfsStorage.json";
+import escrowMarketAbi from "./abis/EscrowMarketIPFS.json";
+
 const abis = {
-    ipfs: ipfsStorage,
+  escrow: escrowMarketAbi,
 };
+
 export default abis;

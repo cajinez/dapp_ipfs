@@ -1,4 +1,4 @@
 const addresses = {
-    ipfs: "0xD49571eBfB5471ec089DfE7AA7271103eF841621",
+  escrow: "0xFf3B985DE8A9f643e9EbADF5B5B3FDe46dAABba8",
 };
 export default addresses;
